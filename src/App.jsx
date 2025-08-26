@@ -1,0 +1,81 @@
+import React, { useEffect, useRef, useState } from 'react'
+import Navbar from './components/Navbar'
+import './index.css'
+import Hero from './components/Hero';
+import TrustedBy from './components/TrustedBy';
+import Services from './components/Services';
+import OurWork from './components/OurWork';
+import Team from './components/Team';
+import ContactUs from './components/ContactUs';
+import {Toaster} from 'react-hot-toast';
+import Footer from './components/Footer';
+
+function App() {
+  const [theme, setTheme] = useState(() => {
+    return localStorage.getItem("theme") || "light";
+  });
+
+
+  const dotRef = useRef(null);
+  const outlineRef = useRef(null);
+
+  const mouse = useRef({ x: 0, y: 0 });
+  const position = useRef({ x: 0, y: 0 });
+
+  useEffect(() => {
+    const handleMouseMove = (e) => {
+      mouse.current.x = e.clientX || 0;
+      mouse.current.y = e.clientY || 0;
+    };
+
+    window.addEventListener("mousemove", handleMouseMove);
+
+    const animate = () => {
+      position.current.x += (mouse.current.x - position.current.x) * 0.1;
+      position.current.y += (mouse.current.y - position.current.y) * 0.1;
+
+      if (dotRef.current && outlineRef.current) {
+        dotRef.current.style.transform = `translate3d(${mouse.current.x - 6}px, ${mouse.current.y - 6}px, 0)`;
+        outlineRef.current.style.transform = `translate3d(${position.current.x - 20}px, ${position.current.y - 20}px, 0)`;
+      }
+
+      requestAnimationFrame(animate);
+    };
+
+    animate();
+
+    return () => {
+      window.removeEventListener("mousemove", handleMouseMove);
+    };
+  }, []);
+
+
+
+  return (
+    <>
+    <div className={`relative ${theme=== 'dark' ? 'bg-black' : ''}`}>
+    <Toaster />
+    <Navbar theme={theme} setTheme={setTheme} />
+    <Hero theme={theme} />
+    <TrustedBy theme={theme} />
+    <Services theme={theme} />
+    <OurWork theme={theme} />
+    <Team theme={theme} />
+    <ContactUs theme={theme} />
+    <Footer theme={theme} />
+
+    {/* Custon cursor ring */}
+    <div ref={outlineRef} className="fixed top-0 left-0 w-10 h-10 rounded-full border border-primary pointer-events-none z-[9999]" id="cursor-ring">
+
+    </div>
+
+    {/* Custom cursor dot */}
+    <div ref={dotRef} className="fixed top-0 left-0 w-3 h-3 rounded-full bg-primary pointer-events-none z-[9999]" id="cursor-dot">
+
+    </div>
+    </div>
+    </>
+  )
+}
+
+export default App
